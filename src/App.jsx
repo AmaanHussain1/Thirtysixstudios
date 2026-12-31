@@ -5,7 +5,41 @@ import LocomotiveScroll from "locomotive-scroll";
 import { use, useEffect, useRef, useState } from "react";
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { Circ, Expo } from "gsap/all";
+
+gsap.registerPlugin(ScrollTrigger);
+
+const FEATURES_DATA = [
+  {
+    title: "Agile",
+    description:
+      "We live and breathe efficiency and are not limited by geography. Local to Amsterdam with hubs in London, Paris, Johannesburg, New York, and beyond, we curate the right team for each project and get moving swiftly.",
+  },
+  {
+    title: "Innovative",
+    description:
+      "We use carefully crafted operational processes and new technology to ensure our initiatives run smoothly. This allows our lean and specialized team to maximize momentum and focus on what matters.",
+  },
+  {
+    title: "Connected",
+    description:
+      "We are community-focused, and deliberate about challenging the status quo. Our people reflect today's realities and remain deeply connected to culture.",
+  },
+];
+
+const ROLES_DATA = [
+  "Project Managers",
+  "Digital Producers",
+  "Designers",
+  "Illustrators",
+  "Animators",
+  "3D Artists",
+  "Motion Designers",
+  "Developers and Coders",
+  "Creative Technologists",
+  "Sound Engineers",
+];
 
 function App() {
   const [showCanvas, setShowCanvas] = useState(false);
@@ -13,9 +47,75 @@ function App() {
   const growingSpan = useRef(null);
   const cursorRef = useRef(null);
 
+  // Locomotive smooth scroll
   useEffect(() => {
     const locomotiveScroll = new LocomotiveScroll();
+    return () => locomotiveScroll.destroy();
   }, []);
+
+  // GSAP ScrollTrigger animation
+  useGSAP(() => {
+    const rows = gsap.utils.toArray(".feature-row");
+
+    rows.forEach((row) => {
+      const chars = row.querySelectorAll(".feature-char");
+
+      gsap.fromTo(
+        chars,
+        {
+          opacity: 0,
+          x: 120,
+          rotationX: 90,
+          transformOrigin: "left center",
+        },
+        {
+          opacity: 1,
+          x: 0,
+          rotateX: 0,
+          stagger: 0.07,
+          ease: "power3.out",
+          scrollTrigger: {
+            trigger: row,
+            start: "top 85%",
+            end: "top 35%",
+            scrub: 1,
+          },
+        },
+      );
+    });
+  }, []);
+
+  // GSAP Hover Handlers for Roles Open rows
+  const handleRoleMouseEnter = (e) => {
+    const bg = e.currentTarget.querySelector(".role-bg");
+    const text = e.currentTarget.querySelector(".role-text");
+
+    gsap.to(bg, {
+      y: "0%",
+      duration: 0.4,
+      ease: "power3.out",
+    });
+    gsap.to(text, {
+      color: "#000000",
+      duration: 0.3,
+      ease: "power2.out",
+    });
+  };
+  const handleRoleMouseLeave = (e) => {
+    const bg = e.currentTarget.querySelector(".role-bg");
+    const text = e.currentTarget.querySelector(".role-text");
+
+    gsap.to(bg, {
+      y: "100%",
+      duration: 0.4,
+      ease: "power3.inOut",
+    });
+    gsap.to(text, {
+      color: showCanvas ? "#000000" : "#ffffff",
+      duration: 0.3,
+      ease: "power2.out",
+    });
+  };
 
   // Custom cursor
   useEffect(() => {
@@ -48,6 +148,7 @@ function App() {
     });
   }, [showCanvas]);
 
+  // handleClick() theme change
   useEffect(() => {
     const handleClick = (e) => {
       setShowCanvas((prevShowCanvas) => {
@@ -93,7 +194,7 @@ function App() {
             backgroundColor: "fd2c2a",
             duration: 1.2,
             ease: "power2.inOut",
-          })
+          });
         }
 
         return !prevShowCanvas;
@@ -119,6 +220,7 @@ function App() {
         ref={growingSpan}
         className="growing rounded-full block fixed top-[-20px] left-[20px] w-5 h-5"
       ></span>
+
       <div className="relative w-full min-h-screen font-['Inter_Tight',sans-serif]">
         {showCanvas &&
           data[0].map((canvasdets, index) => <Canvas details={canvasdets} />)}
@@ -163,23 +265,73 @@ function App() {
           </div>
         </div>
       </div>
+
       <div className=" relative w-full h-screen mt-32 px-10">
         {showCanvas &&
           data[1].map((canvasdets, index) => <Canvas details={canvasdets} />)}
-        <div className="relative z-[1]">
-          <h1 className="text-8xl tracking-tighter">About The Brand</h1>
-          <p className="text-4xl leading-[1.5] w-[80%] mt-10 font-light">
-            Lorem ipsum dolor sit amet, consectetur adipisicing elit. Provident
-            odio magnam explicabo fugit! Incidunt, vitae? Provident rem ratione
-            alias, architecto exercitationem in quae voluptates sed reiciendis
-            dolores, repellendus et facere.
-          </p>
+        <div className="relative z-[1] w-full border-t border-zinc-500/50">
+          {FEATURES_DATA.map((item, rowIndex) => (
+            <div
+              key={rowIndex}
+              className="feature-row flex flex-row items-center justify-between w-full px-6 py-20 border-b border-zinc-500/50"
+            >
+              {/* Left Side: Animated Bold Heading */}
+              <div className="w-full overflow-hidden [perspective:1000px]">
+                <h2 className="text-[7rem] font-normal tracking-tight leading-none flex flex-wrap">
+                  {item.title.split("").map((char, charIndex) => (
+                    <span
+                      key={charIndex}
+                      className="feature-char inline-block will-change-transform h-[7.5rem]"
+                    >
+                      {char}
+                    </span>
+                  ))}
+                </h2>
+              </div>
+              {/* Right Side: Description Text */}
+              <div className="w-full mt-6">
+                <p className="text-base leading-relaxed font-normal">
+                  {item.description}
+                </p>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
 
-          <img
-            className="w-[40%] mt-10"
-            src="https://directus.funkhaus.io/assets/b3b5697d-95a0-4af5-ba59-b1d423411b1c?withoutEnlargement=true&fit=outside&width=1400&height=1400"
-            alt=""
-          />
+      {/* Roles Open Section */}
+      <div className="relative w-full min-h-screen mt-32">
+        {showCanvas &&
+          data[2].map((canvasdets, index) => <Canvas details={canvasdets} />)}
+        <div className="relative z-[1] w-full">
+          {/* Header Row */}
+          <div className="w-full px-[25%] py-7 flex items-center justify-between border-b border-zinc-500/40">
+            <h3 className="text-base font-bold uppercase tracking-wider">
+              ROLES OPEN
+            </h3>
+            <div className="w-12 h-7 rounded-full border border-zinc-500/60 flex items-center justify-center text-sm">
+              —
+            </div>
+          </div>
+
+          {/* Role Rows with GSAP bottom-to-top hover animation */}
+          <div className="w-full">
+            {ROLES_DATA.map((role, index) => (
+              <div
+              key={index}
+              onMouseEnter={handleRoleMouseEnter}
+              onMouseLeave={handleRoleMouseLeave}
+              className="relative w-full px-[25%] py-5 border-b border-zinc-500/40 overflow-hidden cursor-pointer"
+              >
+                {/* Animated White Hover Background */}
+                <div className="role-bg absolute inset-0 bg-white translate-y-full pointer pointer-events-none z-0"></div>
+                {/* Role Title */}
+                <p className="role-text relative z-10 text-base font-normal">
+                  {role}
+                </p>
+              </div>
+            ))}
+          </div>
         </div>
       </div>
     </>
