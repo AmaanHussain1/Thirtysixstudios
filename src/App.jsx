@@ -49,8 +49,13 @@ function App() {
 
   // Locomotive smooth scroll
   useEffect(() => {
-    const locomotiveScroll = new LocomotiveScroll();
-    return () => locomotiveScroll.destroy();
+    const locomotiveScroll = new LocomotiveScroll({
+      lenisOptions: {
+        lerp: 0.05,
+        duration: 2,
+        smoothWheel: true,
+      },
+    });
   }, []);
 
   // GSAP ScrollTrigger animation
@@ -92,11 +97,12 @@ function App() {
 
     gsap.to(bg, {
       y: "0%",
+      backgroundColor: showCanvas ? "#000000" : "#ffffff",
       duration: 0.4,
       ease: "power3.out",
     });
     gsap.to(text, {
-      color: "#000000",
+      color: showCanvas ? "#fd2c2a" : "#000000",
       duration: 0.3,
       ease: "power2.out",
     });
@@ -148,65 +154,99 @@ function App() {
     });
   }, [showCanvas]);
 
-  // handleClick() theme change
-  useEffect(() => {
-    const handleClick = (e) => {
-      setShowCanvas((prevShowCanvas) => {
-        if (!prevShowCanvas) {
-          gsap.set(growingSpan.current, {
-            top: e.clientY,
-            left: e.clientX,
-          });
+  // Theme toggle handler
+  const handleThemeToggle = (e) => {
+    // Smoothly scroll back to the top when toggling the theme
+    window.scrollTo({
+      top: 0,
+      behavior: "smooth",
+    });
 
-          gsap.to("body", {
-            color: "#000",
-            backgroundColor: "#fd2c2a",
-            duration: 1.2,
-            ease: "power2.inOut",
-          });
+    setShowCanvas((prevShowCanvas) => {
+      if (!prevShowCanvas) {
+        gsap.set(growingSpan.current, {
+          top: e.clientY,
+          left: e.clientX,
+        });
 
-          gsap.to(cursorRef.current, {
-            backgroundColor: "#ffffff",
-            duration: 1.2,
-            ease: "Power2.inOut",
-          });
+        gsap.to("body", {
+          color: "#000000",
+          backgroundColor: "#fd2c2a",
+          duration: 1.2,
+          ease: "power2.inOut",
+        });
 
-          gsap.to(growingSpan.current, {
-            scale: 1000,
-            duration: 2,
-            ease: "power2.inOut",
-            onComplete: () => {
-              gsap.set(growingSpan.current, {
-                scale: 0,
-                clearProps: "all",
-              });
-            },
-          });
-        } else {
-          gsap.to("body", {
-            color: "#fff",
-            backgroundColor: "#000",
-            duration: 1.2,
-            ease: "power2.inOut",
-          });
+        gsap.to(cursorRef.current, {
+          backgroundColor: "#ffffff",
+          duration: 1.2,
+          ease: "Power2.inOut",
+        });
 
-          gsap.to(cursorRef.current, {
-            backgroundColor: "fd2c2a",
-            duration: 1.2,
-            ease: "power2.inOut",
-          });
-        }
+        gsap.to(growingSpan.current, {
+          scale: 1000,
+          duration: 2,
+          ease: "power2.inOut",
+          onComplete: () => {
+            gsap.set(growingSpan.current, {
+              scale: 0,
+              clearProps: "all",
+            });
+          },
+        });
+      } else {
+        gsap.to("body", {
+          color: "#ffffff",
+          backgroundColor: "#000000",
+          duration: 1.2,
+          ease: "power2.inOut",
+        });
 
-        return !prevShowCanvas;
-      });
-    };
+        gsap.to(cursorRef.current, {
+          backgroundColor: "fd2c2a",
+          duration: 1.2,
+          ease: "power2.inOut",
+        });
+      }
 
-    const headingElement = headingRef.current;
-    headingElement.addEventListener("click", handleClick);
+      return !prevShowCanvas;
+    });
+  };
 
-    // Clean up event listener on unmount
-    return () => headingElement.removeEventListener("click", handleClick);
-  }, []);
+  // GSAP "BRING THE HEAT" button
+  const handleHeatMouseEnter = (e) => {
+    const circle = e.currentTarget.querySelector(".heat-circle");
+    const text = e.currentTarget.querySelector(".heat-text");
+
+    gsap.to(circle, {
+      scale: 25,
+      opacity: 1,
+      duration: 0.6,
+      ease: "power3.out",
+    });
+
+    gsap.to(text, {
+      color: "#fd2c2a",
+      duration: 0.4,
+      ease: "power2.out",
+    });
+  };
+  const handleHeatMouseLeave = (e) => {
+    const circle = e.currentTarget.querySelector(".heat-circle");
+    const text = e.currentTarget.querySelector(".heat-text");
+
+    gsap.to(circle, {
+      scale: 0,
+      opacity: 0,
+      duration: 0.5,
+      ease: "power3.inOut",
+    });
+
+    gsap.to(text, {
+      color: "#000000",
+      duration: 0.3,
+      ease: "power2.out",
+    });
+  };
 
   return (
     <>
@@ -215,7 +255,6 @@ function App() {
         ref={cursorRef}
         className="fixed top-0 left-0 w-5 h-5 rounded-full pointer-events-none z-[999] bg-[#fd2c2a]"
       ></div>
-
       <span
         ref={growingSpan}
         className="growing rounded-full block fixed top-[-20px] left-[20px] w-5 h-5"
@@ -318,20 +357,49 @@ function App() {
           <div className="w-full">
             {ROLES_DATA.map((role, index) => (
               <div
-              key={index}
-              onMouseEnter={handleRoleMouseEnter}
-              onMouseLeave={handleRoleMouseLeave}
-              className="relative w-full px-[25%] py-5 border-b border-zinc-500/40 overflow-hidden cursor-pointer"
+                key={index}
+                onMouseEnter={handleRoleMouseEnter}
+                onMouseLeave={handleRoleMouseLeave}
+                className="relative w-full px-[25%] py-5 border-b border-zinc-500/40 overflow-hidden cursor-pointer"
               >
                 {/* Animated White Hover Background */}
                 <div className="role-bg absolute inset-0 bg-white translate-y-full pointer pointer-events-none z-0"></div>
                 {/* Role Title */}
-                <p className="role-text relative z-10 text-base font-normal">
+                <p className="role-text relative z-[1] text-base font-normal">
                   {role}
                 </p>
               </div>
             ))}
           </div>
+        </div>
+      </div>
+
+      {/* Spicy Theme Toggle Section */}
+      <div className="relative w-full min-h-[80vh] flex items-center px-[25%] py-32">
+        {showCanvas &&
+          data[4].map((canvasdets, index) => <Canvas details={canvasdets} />)}
+        <div className="relative z-[1] flex flex-col items-start">
+          <h2 className="text-5xl font-normal tracking-tight leading-tight">
+            Pssst. Looking for <br /> something spicy?
+          </h2>
+          <p className="text-sm leading-relaxed w-[380px] mt-32">
+            Find the floating adjuma pepper or click the big red button below to
+            unlock our fiery alter ego. Be warned, it’s hot in there! Don’t
+            forget to turn on your sound.
+          </p>
+          <button
+            onClick={handleThemeToggle}
+            onMouseEnter={handleHeatMouseEnter}
+            onMouseLeave={handleHeatMouseLeave}
+            className={`heat-btn relative overflow-hidden mt-8 px-12 py-4 rounded-full bg-[#fd2c2a] text-black text-base font-medium uppercase tracking-wide cursor-pointer ${showCanvas ? "border border-black/40" : ""}`}
+          >
+            {/* Blooming black circle */}
+            <span className="heat-circle absolute right-0 top-1/2 -translate-y-1/2 w-5 h-4 rounded-full bg-black opacity-0 scale-0 pointer-events-none z-0"></span>
+            {/* Button text */}
+            <span className="heat-text relative z-10 underline underline-offset-4">
+              BRING THE HEAT!
+            </span>
+          </button>
         </div>
       </div>
     </>
